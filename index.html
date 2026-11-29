@@ -171,10 +171,9 @@
       </div>
     </div>
 
-    <!-- AREA VIDEO PLAYER -->
+    <!-- AREA VIDEO PLAYER (Atribut muted dihapus) -->
     <div class="video-screen">
-      <!-- controlsList nodownload agar tampilan player bersih -->
-      <video id="weddingVideo" src="multimedia/video.mp4" playsinline controls preload="metadata" muted controlsList="nodownload"></video>
+      <video id="weddingVideo" src="multimedia/video.mp4" playsinline controls preload="auto" controlsList="nodownload"></video>
     </div>
 
     <!-- AUDIO EKSTERNAL -->
@@ -197,23 +196,27 @@
 
     let isAudioStarted = false;
 
-    // 3. Klik Buka Undangan
+    // 3. Klik Buka Undangan -> Langsung pancing Audio & Video tanpa mute
     btnOpen.addEventListener('click', function () {
       coverScreen.classList.add('hide');
 
-      // Putar video
-      if (weddingVideo) {
-        weddingVideo.play().catch(function(err) {
-          console.log("Video Play Error:", err);
-        });
-      }
-
-      // Putar audio
+      // Pastikan audio tidak mute & volume penuh
       if (weddingAudio) {
+        weddingAudio.muted = false;
+        weddingAudio.volume = 1.0;
         weddingAudio.play().then(function() {
           isAudioStarted = true;
         }).catch(function(err) {
-          console.log("Audio Autoplay Terhalang:", err);
+          console.log("Audio Play Error:", err);
+        });
+      }
+
+      // Pastikan video tidak mute & langsung play
+      if (weddingVideo) {
+        weddingVideo.muted = false;
+        weddingVideo.volume = 1.0;
+        weddingVideo.play().catch(function(err) {
+          console.log("Video Play Error:", err);
         });
       }
     });
@@ -227,11 +230,12 @@
 
     weddingVideo.addEventListener('play', function() {
       if (isAudioStarted) {
+        weddingAudio.muted = false;
         weddingAudio.play().catch(function(){});
       }
     });
 
-    // Sinkronisasi Durasi
+    // Sinkronisasi Durasi saat video digeser (seek)
     weddingVideo.addEventListener('seeked', function() {
       weddingAudio.currentTime = weddingVideo.currentTime;
     });
