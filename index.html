@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Undangan Pernikahan</title>
+  <title>Undangan Pernikahan - Lathif & Nadya</title>
 
-  <!-- Google Font Handwritten Natural (Sangat mirip dengan tulisan tangan Canva) -->
+  <!-- Google Font Handwritten Natural -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <!-- Font Awesome untuk icon musik -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <style>
-    /* JIKA TETAP INGIN PAKAI FILE TTF MARYKATE MILIKMU SENDIRI */
+    /* FONT MARYKATE LOKAL */
     @font-face {
       font-family: 'MarykateLocal';
       src: url('multimedia/Marykate.ttf') format('truetype'),
@@ -64,7 +66,7 @@
       transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1), transform 1.1s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* AREA KONTEN BAWAH (NAMA TAMU & TOMBOL) */
+    /* AREA KONTEN BAWAH (KEPADA YTH, NAMA TAMU & TOMBOL) */
     .bottom-area {
       width: 100%;
       display: flex;
@@ -76,14 +78,25 @@
       transition: opacity 0.5s ease, transform 0.5s ease;
     }
 
+    /* TEKS KEPADA YTH (WARNA IJO #7b9a5e) */
+    .kepada-yth {
+      font-family: 'MarykateLocal', 'Patrick Hand', 'Gloria Hallelujah', cursive, sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #7b9a5e;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.75);
+    }
+
     /* NAMA TAMU (WARNA PINK #d06b7f) */
     .guest-name {
       font-family: 'MarykateLocal', 'Patrick Hand', 'Gloria Hallelujah', cursive, sans-serif;
-      font-size: 1.65rem; /* Ukuran pas tulisan tangan */
+      font-size: 1.65rem;
       font-weight: 600;
       color: #d06b7f;
       letter-spacing: 0.5px;
-      margin-top: 4px;
+      margin-top: 2px;
       margin-bottom: 12px;
       line-height: 1.2;
       text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
@@ -132,6 +145,44 @@
       object-fit: cover;
     }
 
+    /* TOMBOL KONTROL MUSIK FLOATING */
+    .music-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 40px;
+      height: 40px;
+      background: rgba(35, 24, 33, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.2s ease;
+    }
+
+    .music-btn.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .music-btn.playing i {
+      animation: spinMusic 3.5s linear infinite;
+    }
+
+    @keyframes spinMusic {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
     /* EFEK SAAT COVER DIBUKA */
     .cover-screen.hide {
       opacity: 0;
@@ -148,13 +199,17 @@
 <body>
 
   <div class="mobile-wrapper">
+    <!-- TOMBOL MUSIK DI POJOK KANAN ATAS -->
+    <button id="musicToggle" class="music-btn" aria-label="Kontrol Musik" type="button">
+      <i class="fa-solid fa-music"></i>
+    </button>
+
     <!-- COVER DEPAN -->
     <div class="cover-screen" id="coverScreen">
       <div class="bottom-area">
-        <!-- Nama tamu yang otomatis berubah via URL ?to=Nama+Tamu -->
+        <p class="kepada-yth">Kepada Yth.</p>
         <h2 class="guest-name" id="guestName">Tamu Undangan</h2>
 
-        <!-- Tombol Buka Undangan -->
         <button class="btn-open" id="btnOpen" type="button">
           Open Invitation
         </button>
@@ -163,8 +218,12 @@
 
     <!-- AREA VIDEO PLAYER -->
     <div class="video-screen">
-      <video id="weddingVideo" src="multimedia/video.mp4" playsinline controls preload="metadata"></video>
+      <!-- controlsList nodownload agar tampilan player bersih -->
+      <video id="weddingVideo" src="multimedia/video.mp4" playsinline controls preload="metadata" muted controlsList="nodownload"></video>
     </div>
+
+    <!-- AUDIO EKSTERNAL -->
+    <audio id="weddingAudio" src="multimedia/audio.mp3" preload="auto"></audio>
   </div>
 
   <script>
@@ -175,18 +234,75 @@
       document.getElementById('guestName').textContent = guestParam;
     }
 
-    // 2. Klik Tombol Buka Undangan
+    // 2. Element
     const btnOpen = document.getElementById('btnOpen');
     const coverScreen = document.getElementById('coverScreen');
     const weddingVideo = document.getElementById('weddingVideo');
+    const weddingAudio = document.getElementById('weddingAudio');
+    const musicToggle = document.getElementById('musicToggle');
 
+    let isAudioPlaying = false;
+
+    // 3. Klik Buka Undangan
     btnOpen.addEventListener('click', function () {
       coverScreen.classList.add('hide');
+      musicToggle.classList.add('active'); // Tampilkan tombol musik
+
+      // Putar video
       if (weddingVideo) {
-        weddingVideo.play().catch(function(error) {
-          console.log("Autoplay:", error);
+        weddingVideo.play().catch(function(err) {
+          console.log("Video Play Error:", err);
         });
       }
+
+      // Putar audio
+      if (weddingAudio) {
+        weddingAudio.play().then(function() {
+          isAudioPlaying = true;
+          musicToggle.classList.add('playing');
+          musicToggle.innerHTML = '<i class="fa-solid fa-music"></i>';
+        }).catch(function(err) {
+          console.log("Audio Autoplay Terhalang:", err);
+          isAudioPlaying = false;
+          musicToggle.classList.remove('playing');
+          musicToggle.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+        });
+      }
+    });
+
+    // 4. Tombol Mute / Unmute Musik
+    musicToggle.addEventListener('click', function () {
+      if (weddingAudio.paused) {
+        weddingAudio.play();
+        isAudioPlaying = true;
+        musicToggle.classList.add('playing');
+        musicToggle.innerHTML = '<i class="fa-solid fa-music"></i>';
+      } else {
+        weddingAudio.pause();
+        isAudioPlaying = false;
+        musicToggle.classList.remove('playing');
+        musicToggle.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+      }
+    });
+
+    // 5. Sinkronisasi Video Pause/Play dengan Audio
+    weddingVideo.addEventListener('pause', function() {
+      if (!weddingVideo.ended && isAudioPlaying) {
+        weddingAudio.pause();
+        musicToggle.classList.remove('playing');
+      }
+    });
+
+    weddingVideo.addEventListener('play', function() {
+      if (isAudioPlaying) {
+        weddingAudio.play().catch(function(){});
+        musicToggle.classList.add('playing');
+      }
+    });
+
+    // Sinkronisasi Durasi
+    weddingVideo.addEventListener('seeked', function() {
+      weddingAudio.currentTime = weddingVideo.currentTime;
     });
   </script>
 </body>
