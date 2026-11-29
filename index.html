@@ -9,8 +9,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&family=Patrick+Hand&display=swap" rel="stylesheet">
-  <!-- Font Awesome untuk icon musik -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <style>
     /* FONT MARYKATE LOKAL */
@@ -145,44 +143,6 @@
       object-fit: cover;
     }
 
-    /* TOMBOL KONTROL MUSIK FLOATING */
-    .music-btn {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      width: 40px;
-      height: 40px;
-      background: rgba(35, 24, 33, 0.65);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 50%;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      cursor: pointer;
-      z-index: 5;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.5s ease, transform 0.2s ease;
-    }
-
-    .music-btn.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .music-btn.playing i {
-      animation: spinMusic 3.5s linear infinite;
-    }
-
-    @keyframes spinMusic {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
     /* EFEK SAAT COVER DIBUKA */
     .cover-screen.hide {
       opacity: 0;
@@ -199,11 +159,6 @@
 <body>
 
   <div class="mobile-wrapper">
-    <!-- TOMBOL MUSIK DI POJOK KANAN ATAS -->
-    <button id="musicToggle" class="music-btn" aria-label="Kontrol Musik" type="button">
-      <i class="fa-solid fa-music"></i>
-    </button>
-
     <!-- COVER DEPAN -->
     <div class="cover-screen" id="coverScreen">
       <div class="bottom-area">
@@ -239,14 +194,12 @@
     const coverScreen = document.getElementById('coverScreen');
     const weddingVideo = document.getElementById('weddingVideo');
     const weddingAudio = document.getElementById('weddingAudio');
-    const musicToggle = document.getElementById('musicToggle');
 
-    let isAudioPlaying = false;
+    let isAudioStarted = false;
 
     // 3. Klik Buka Undangan
     btnOpen.addEventListener('click', function () {
       coverScreen.classList.add('hide');
-      musicToggle.classList.add('active'); // Tampilkan tombol musik
 
       // Putar video
       if (weddingVideo) {
@@ -258,45 +211,23 @@
       // Putar audio
       if (weddingAudio) {
         weddingAudio.play().then(function() {
-          isAudioPlaying = true;
-          musicToggle.classList.add('playing');
-          musicToggle.innerHTML = '<i class="fa-solid fa-music"></i>';
+          isAudioStarted = true;
         }).catch(function(err) {
           console.log("Audio Autoplay Terhalang:", err);
-          isAudioPlaying = false;
-          musicToggle.classList.remove('playing');
-          musicToggle.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
         });
       }
     });
 
-    // 4. Tombol Mute / Unmute Musik
-    musicToggle.addEventListener('click', function () {
-      if (weddingAudio.paused) {
-        weddingAudio.play();
-        isAudioPlaying = true;
-        musicToggle.classList.add('playing');
-        musicToggle.innerHTML = '<i class="fa-solid fa-music"></i>';
-      } else {
-        weddingAudio.pause();
-        isAudioPlaying = false;
-        musicToggle.classList.remove('playing');
-        musicToggle.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
-      }
-    });
-
-    // 5. Sinkronisasi Video Pause/Play dengan Audio
+    // 4. Sinkronisasi Video Pause/Play dengan Audio
     weddingVideo.addEventListener('pause', function() {
-      if (!weddingVideo.ended && isAudioPlaying) {
+      if (!weddingVideo.ended && isAudioStarted) {
         weddingAudio.pause();
-        musicToggle.classList.remove('playing');
       }
     });
 
     weddingVideo.addEventListener('play', function() {
-      if (isAudioPlaying) {
+      if (isAudioStarted) {
         weddingAudio.play().catch(function(){});
-        musicToggle.classList.add('playing');
       }
     });
 
